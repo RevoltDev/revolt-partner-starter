@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import { brand } from '@/lib/brand';
+import { loaderUrlFor } from '@/lib/revolt-pay';
 
 export const metadata: Metadata = { title: 'Install' };
 
@@ -10,11 +11,12 @@ const TAMPERMONKEY = {
 };
 
 /**
- * Install guide. Set `install.loaderUrl` in brand.config.ts to your branded loader once branded scripts
- * launch (a later phase). Until then this page sends buyers to `install.instructionsUrl`.
+ * Install guide for your branded script: https://api.revolt.ly/p/<slug>/loader.user.js (Revolt's script with
+ * your name, icon, colors and links, set in the dashboard → Branding). `install.loaderUrl` overrides it.
  */
 export default function InstallPage() {
-  const { loaderUrl, instructionsUrl } = brand.install;
+  const loaderUrl = brand.install.loaderUrl ?? loaderUrlFor(brand.slug);
+  const { instructionsUrl } = brand.install;
 
   return (
     <div className="narrow">
@@ -34,22 +36,18 @@ export default function InstallPage() {
             turn on <em>Developer mode</em>, then open Tampermonkey&apos;s <em>Details</em> and turn on <em>Allow user scripts</em> if you see it.
           </li>
           <li>
-            <strong>Install the script.</strong>{' '}
-            {loaderUrl ? (
-              <>Click the button below; Tampermonkey opens an install screen. Click <em>Install</em>.</>
-            ) : (
-              <>Follow the script install step in the guide linked below; Tampermonkey opens an install screen. Click <em>Install</em>.</>
-            )}
+            <strong>Install {brand.name}.</strong> Click the button below; Tampermonkey opens an install screen showing{' '}
+            {brand.name}. Click <em>Install</em>. It updates itself from then on.
           </li>
           <li><strong>Open your course</strong> and reload the page. The script asks for a key the first time.</li>
           <li><strong>Paste your key</strong> (from your purchase page or email) and confirm.</li>
         </ol>
 
-        {loaderUrl ? (
-          <a className="button" href={loaderUrl}>Install the script</a>
-        ) : (
-          // PLACEHOLDER until branded loaders launch: link to the official install instructions.
-          <a className="button" href={instructionsUrl} target="_blank" rel="noopener noreferrer">Open the install guide</a>
+        <a className="button" href={loaderUrl}>Install {brand.name}</a>
+        {instructionsUrl && (
+          <p className="muted" style={{ marginTop: 12 }}>
+            Need more detail? <a href={instructionsUrl} target="_blank" rel="noopener noreferrer">Read the full install guide</a>.
+          </p>
         )}
       </div>
 

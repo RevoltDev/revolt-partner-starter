@@ -13,12 +13,12 @@ These terms apply to purchases from {{BRAND_NAME}} ("we", "us"), operated by {{S
 
 ## Payment
 
-- Prices are shown in USD and charged by our payment processor (Stripe). We never see or store your full card details.
+- {{PAYMENT_LINE}}
 - [Taxes: state whether prices include sales tax / VAT.]
 
 ## Refunds
 
-- We are the seller, so refunds are handled by us, not by any third party.
+- {{REFUND_LINE}}
 - Unused (never activated) keys can be refunded within {{REFUND_WINDOW_DAYS}} days of purchase. Contact {{SUPPORT_EMAIL}}.
 - [Describe your policy for activated keys, e.g. no refunds after activation unless the product does not work and we cannot fix it.]
 - Opening a chargeback instead of contacting us first may result in your keys being disabled.

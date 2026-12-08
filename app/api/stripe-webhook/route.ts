@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import type Stripe from 'stripe';
+import { brand } from '@/lib/brand';
 import { fulfillPaidCheckout } from '@/lib/fulfill';
 import { hooks } from '@/lib/hooks';
 import { revolt } from '@/lib/revolt';
@@ -19,6 +20,12 @@ export const maxDuration = 30;
  * 3. 200 when the keys are stored; 500 otherwise so Stripe redelivers (it retries for up to 3 days).
  */
 export async function POST(req: Request) {
+  if (brand.mode !== 'own-stripe') {
+    // Revolt Pay mode buys nothing here. If Stripe still calls this, remove the webhook endpoint in Stripe
+    // (or switch back to own-stripe: Stripe keeps retrying for 3 days, so nothing paid is lost meanwhile).
+    console.error('[stripe-webhook] ignored: brand.config.ts mode is not "own-stripe"');
+    return NextResponse.json({ error: 'Not found' }, { status: 404 });
+  }
   const signature = req.headers.get('stripe-signature');
   const secret = process.env.STRIPE_WEBHOOK_SECRET;
   if (!secret) {

@@ -15,6 +15,15 @@ const nextConfig: NextConfig = {
         ],
       },
       {
+        // Revolt Pay success page: Revolt adds ?session_id=… to it. Keep it out of Referer headers and caches.
+        source: '/thanks',
+        headers: [
+          { key: 'Referrer-Policy', value: 'no-referrer' },
+          { key: 'Cache-Control', value: 'no-store' },
+          { key: 'X-Robots-Tag', value: 'noindex' },
+        ],
+      },
+      {
         source: '/:path*',
         headers: [
           { key: 'X-Content-Type-Options', value: 'nosniff' },

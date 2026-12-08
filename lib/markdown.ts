@@ -24,6 +24,12 @@ export function fillPlaceholders(text: string): string {
     COUNTRY: brand.legal.country,
     REFUND_WINDOW_DAYS: String(brand.legal.refundWindowDays),
     INSTALL_URL: '/install',
+    PAYMENT_LINE: brand.mode === 'revolt-pay'
+      ? `Payments are processed by Revolt on behalf of ${brand.name}, on a secure checkout page. Your card statement shows "REVOLT*". We never see or store your full card details.`
+      : 'Prices are shown in USD and charged by our payment processor (Stripe). We never see or store your full card details.',
+    REFUND_LINE: brand.mode === 'revolt-pay'
+      ? `Contact ${brand.name} for refunds, not the payment processor. We review refund requests together with our payment processor.`
+      : 'We are the seller, so refunds are handled by us, not by any third party.',
   };
   return text.replace(/\{\{([A-Z_]+)\}\}/g, (match, key: string) => values[key] ?? match);
 }

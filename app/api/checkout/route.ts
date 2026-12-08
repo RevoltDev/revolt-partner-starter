@@ -12,6 +12,8 @@ export const dynamic = 'force-dynamic';
  * No key is bought here. That happens in the Stripe webhook once the payment is confirmed.
  */
 export async function POST(req: Request) {
+  // Revolt Pay mode: buyers pay on Revolt's checkout, so this storefront has no checkout of its own.
+  if (brand.mode !== 'own-stripe') return NextResponse.json({ error: 'Not found' }, { status: 404 });
   const planId = await readPlan(req);
   const plan = planId ? findPlan(planId) : undefined;
   if (!plan) return NextResponse.json({ error: 'Unknown plan' }, { status: 400 });
