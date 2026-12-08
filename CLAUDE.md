@@ -26,7 +26,7 @@ user instead.
 3. **Prices**: buyers always pay the price set in the Revolt dashboard. The storefront shows live prices
    from `GET https://api.revolt.ly/partners/public/<slug>` (public, CORS open), with `plans[].priceCents` as
    the fallback only when that request fails. When it succeeds, show only plans it lists, at its prices.
-4. **The key never reaches this site.** `revoltpay:success` gives `{ sessionId, orderStatus }` only; use it
+4. **The key never reaches this site.** `revoltpay:success` gives `{ orderStatus, ref }` only (never the key or session id); use it
    for a thank-you message. `/thanks` (the optional Success URL page) calls nothing. Showing the key on
    this site would need a server calling `GET /v1/partner/orders/<session id>` with a secret key: that's
    own-stripe territory, not this mode.
