@@ -7,7 +7,8 @@ import { loaderUrlFor } from '@/lib/revolt-pay';
  * It passes Revolt's branded script through unchanged (your name, icon, colors and links,
  * set in the Revolt dashboard → Branding). After you deploy, save this full URL in the
  * dashboard → Branding → "Install link on your own domain": Revolt checks it serves your
- * script, then shows it to customers (updates always come straight from Revolt).
+ * script, then shows it to customers and puts it in the script's update links, so installed
+ * scripts update through this route too. Keep it deployed.
  *
  * Cached for 5 minutes so new script versions reach customers quickly.
  */
