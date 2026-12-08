@@ -96,9 +96,10 @@ user instead.
 
 ## Partner API essentials
 
-- Base `https://api.revolt.ly/v1/partner`, header `Authorization: Bearer rvk_…`, JSON, money in USD cents.
+- Base `https://api.revolt.ly/v1/partner`, header `Authorization: Bearer rvk_…`, JSON, money in USD cents. Never call
+  `/partners/me/…` with an rvk_ key: that is the signed-in dashboard API (it answers `401 WRONG_ENDPOINT`).
 - `GET /catalog` (retail prices: what the partner pays), `GET /me` (balance, limits), `POST /keys`
-  `{ plan, quantity?, customerRef? }` (needs `Idempotency-Key`), `GET /keys/:code`, `GET /orders/:id`,
+  `{ plan, quantity?, customerRef? }` (needs `Idempotency-Key`), `GET /keys/:code`, `GET /orders/:id`, `GET /orders?channel=pay` (list sales),
   `POST /keys/:code/void` (unredeemed, ≤7 days), `POST /keys/:code/extend`.
 - Errors: `{ "error": { "code", "message", "details"? } }`. Codes are typed in `lib/revolt-types.ts`.
 - Limits: 120 requests/min, 20 purchases/min, plus a daily spend cap per partner.
