@@ -223,9 +223,9 @@ Revolt release.
 `https://<your site>/install.user.js`. That route (`app/install.user.js/route.ts`) passes
 `https://api.revolt.ly/p/<slug>/loader.user.js` through, cached for 5 minutes. After you deploy, open the
 dashboard → Branding → **Install link on your own domain**, paste `https://<your site>/install.user.js` and
-save. Revolt checks that it serves your script, then uses it for customers' auto-updates, key emails and
-the key page, so they never see a Revolt address. Keep the route deployed: customers' updates come
-through it. `install.loaderUrl` overrides the upstream URL; `install.instructionsUrl` adds an optional
+save. Revolt checks that it serves your script, then shows it in key emails, on the key page and in the
+dashboard, so customers install from your domain. Updates always come straight from Revolt in the background,
+so this route only matters for new installs. `install.loaderUrl` overrides the upstream URL; `install.instructionsUrl` adds an optional
 link to a longer guide.
 
 ## Scripts
