@@ -1,7 +1,65 @@
 # Revolt Partner Starter
 
-A ready-to-deploy storefront for **Revolt partners**: sell license keys under your own brand, take payment
-with **your own Stripe account**, and deliver keys instantly through the Revolt Partner API.
+A ready-to-deploy storefront for **Revolt partners**: sell license keys under your own brand. Pick one of two
+modes in `brand.config.ts`:
+
+| | `mode: 'revolt-pay'` (default) | `mode: 'own-stripe'` |
+|---|---|---|
+| Who takes the payment | Revolt, on a checkout page with your brand (Revolt Pay) | Your own Stripe account |
+| Buyers | Stay on your site: checkout opens in an overlay (plain links as the fallback) | Go to Stripe Checkout and back |
+| Server code / secrets | **None.** No env vars, no API keys, no Stripe account | Stripe keys + a Revolt `rvk_` key, a webhook, an order store |
+| Key delivery | Revolt shows the key at checkout and emails it | Your webhook buys it from your prepaid balance and `/success` shows it |
+| Money | Revolt keeps retail + 5% of your price; your share goes to your Revolt earnings, which you withdraw | Revolt takes retail from your prepaid balance; the rest (minus Stripe fees) is yours |
+
+Built with Next.js (App Router) + TypeScript. Dependencies: `next`, `react`, `stripe`, `zod`.
+
+## Revolt Pay mode (5 minutes)
+
+```
+Buyer ──▶ your storefront ──▶ Revolt checkout (overlay via pay.revolt.ly/pay.js, or the link
+          (plan cards, live      pay.revolt.ly/<slug>/<plan>)
+           prices from the              │ Revolt takes the payment, shows + emails the key
+           public partner JSON)         ▼
+                                 your earnings in the Revolt dashboard ──▶ payouts
+```
+
+1. **Partner account**: create one at [revolt.ly/dashboard/partner](https://revolt.ly/dashboard/partner)
+   (it's active right away). In the **Revolt Pay** tab set a price per plan and turn Revolt Pay on.
+2. **Get the code**
+   ```bash
+   git clone <this repo> my-shop && cd my-shop
+   npm install
+   ```
+3. **Brand it**: in `brand.config.ts` keep `mode: 'revolt-pay'`, set `slug` to your partner slug, and edit the
+   name, colors, links and plans. `plans[].priceCents` are only fallbacks: the storefront loads your live
+   prices from `https://api.revolt.ly/partners/public/<slug>` and only shows plans that have a price there.
+   ```bash
+   npm run check-prices   # warns if Revolt Pay is off or the fallback prices differ from your dashboard
+   ```
+4. **Run it**: `npm run dev`, open http://localhost:3000 and click Buy. No `.env.local` needed.
+
+How it works:
+
+- `app/page.tsx` loads `https://pay.revolt.ly/pay.js` (when `revoltPay.embed` is true) and renders
+  `components/RevoltPayPlans.tsx`. Every Buy button is a real link to `https://pay.revolt.ly/<slug>/<plan>`;
+  when pay.js is loaded, the click opens the same checkout in an overlay instead. Without JavaScript, or if
+  pay.js is blocked, the link still works.
+- The key is shown inside Revolt's checkout and emailed to the buyer. It is never sent to your page; the
+  `revoltpay:success` window event only triggers a thank-you notice.
+- After paying, buyers land on Revolt's hosted key page by default. Want them back on your site? Set your
+  **Success URL** in the dashboard (Revolt Pay tab) to `https://<your-domain>/thanks`: `app/thanks/page.tsx`
+  is a static thank-you page that calls nothing.
+- Apple Pay doesn't work inside the overlay yet (cards, Google Pay and Cash App Pay do). Buyers who want
+  Apple Pay can use the plain link: set `revoltPay.embed: false` to make every Buy button a plain link.
+- `/api/checkout` and `/api/stripe-webhook` answer 404 in this mode. For a purely static host, you can
+  delete `app/api`, `app/success` and `lib/store`, then add `output: 'export'` to `next.config.ts`.
+
+Docs: [Selling with Revolt Pay](https://docs.revolt.ly/docs/partners/revolt-pay) (fees, holds, refunds) and
+[Payouts](https://docs.revolt.ly/docs/partners/payouts).
+
+## Own Stripe mode
+
+Set `mode: 'own-stripe'` in `brand.config.ts`.
 
 ```
 Buyer ──▶ your storefront ──▶ Stripe Checkout (your account)
@@ -17,11 +75,9 @@ How the money works: you set your own prices. Each sale debits Revolt's **full r
 prepaid Revolt balance; the difference (minus Stripe's fee) is yours. Refunds and support for your buyers
 are yours too.
 
-Built with Next.js (App Router) + TypeScript. Dependencies: `next`, `react`, `stripe`, `zod`.
+### 10-minute setup (test mode)
 
-## 10-minute setup (test mode)
-
-You need Node 20+, a Revolt account with a partner application, a Stripe account, and the
+You need Node 20+, a Revolt partner account, a Stripe account, and the
 [Stripe CLI](https://docs.stripe.com/stripe-cli).
 
 1. **Get the code**
@@ -30,9 +86,10 @@ You need Node 20+, a Revolt account with a partner application, a Stripe account
    npm install
    cp .env.example .env.local
    ```
+   Set `mode: 'own-stripe'` in `brand.config.ts`.
 2. **Revolt test key**: go to [revolt.ly/dashboard/partner](https://revolt.ly/dashboard/partner) →
    Developers → create a **test** key. Put it in `.env.local` as `REVOLT_API_KEY=rvk_test_…`. It's shown
-   once. Test keys work before approval, cost nothing and mint `TEST_…` codes that never activate.
+   once. Test keys cost nothing and mint `TEST_…` codes that never activate.
 3. **Stripe test keys**: [dashboard.stripe.com/test/apikeys](https://dashboard.stripe.com/test/apikeys) →
    copy the secret key into `STRIPE_SECRET_KEY=sk_test_…`.
 4. **Local webhooks**: in a second terminal:
@@ -53,7 +110,7 @@ You need Node 20+, a Revolt account with a partner application, a Stripe account
    Open http://localhost:3000, click Buy, pay with `4242 4242 4242 4242` (any future date, any CVC).
    You land on `/success`, which shows "Preparing your key" for a second and then your `TEST_…` key.
 
-## How it works
+### How it works
 
 | Piece | File |
 |---|---|
@@ -69,7 +126,7 @@ You need Node 20+, a Revolt account with a partner application, a Stripe account
 | Support macros | `content/support-replies.md` (internal, not published) |
 | Email / alerts | `lib/hooks.ts` (`onDelivered`, `onFailed`) |
 
-### Keys are bought exactly once
+#### Keys are bought exactly once
 
 Keys are bought **only** in the Stripe webhook, after the signature is verified, for
 `checkout.session.completed` / `checkout.session.async_payment_succeeded` with `payment_status: paid`.
@@ -90,7 +147,7 @@ Keys are bought **only** in the Stripe webhook, after the signature is verified,
 `npm test` covers all of this with a mocked Revolt API (redeliveries, concurrent deliveries, transient
 errors, low balance then top-up, mixed live/test modes).
 
-### The success page never buys anything
+#### The success page never buys anything
 
 Stripe redirects the buyer to `/success?session_id=cs_…`. The page reads the stored order for that session
 on the server and, while the webhook is still working, polls `/api/order` every 2-5 seconds. Neither calls
@@ -98,7 +155,7 @@ Revolt. A forged or replayed URL can only read. If there's no stored order yet, 
 the session is paid, to tell "preparing" apart from "not found". The page sends `Referrer-Policy: no-referrer`
 so the session id doesn't leak to sites linked from it.
 
-### Order store: read this before deploying
+#### Order store: read this before deploying
 
 The default store is a JSON file at `.data/orders.json` (`ORDER_STORE=file`). It holds customer key codes.
 
@@ -112,7 +169,7 @@ The default store is a JSON file at `.data/orders.json` (`ORDER_STORE=file`). It
 To use a database, implement the two-method `OrderStore` interface in `lib/store/types.ts` (`get` and an
 atomic `update`) and return it from `lib/store/index.ts`. Nothing else changes.
 
-### Emails
+#### Emails
 
 Nothing is emailed by default. The key is shown on the success page. To email it, fill in
 `onDelivered` in `lib/hooks.ts` with your provider (Resend, Postmark, SES, ...). Wire `onFailed` to a Discord
@@ -120,22 +177,37 @@ webhook or email so you hear about low balance right away.
 
 ## Going live checklist
 
-- [ ] Revolt approved your partner account (dashboard shows **active**).
-- [ ] Prepaid balance topped up in the Revolt dashboard; you know your daily spend cap.
-- [ ] `brand.config.ts`: your brand (no "Revolt" in the name), links, support email, plans; `npm run check-prices` is clean.
+Both modes:
+
+- [ ] `brand.config.ts`: `mode`, your `slug`, brand (no "Revolt" in the name), links, support email, plans.
 - [ ] `content/terms.md`, `privacy.md`, `faq.md`: every `[BRACKET]` replaced and checked for your country.
+- [ ] Your branded script is set up (dashboard → Branding) and `/install` installs it.
+- [ ] Your refund policy and support channel are visible (footer, FAQ). You handle support, not Revolt.
+
+Revolt Pay:
+
+- [ ] Revolt Pay is on with a price for every plan you list; `npm run check-prices` is clean.
+- [ ] Statement suffix set (fewer "unknown charge" disputes); Success URL set to `/thanks` if you want buyers back on your site.
+- [ ] One real purchase end to end, through the overlay and through a plain link.
+- [ ] Payouts set up in the dashboard (bank or USDC) before your first withdrawal.
+
+Own Stripe:
+
+- [ ] Prepaid balance topped up in the Revolt dashboard; you know your daily spend cap.
+- [ ] `npm run check-prices` is clean (every price at or above retail).
 - [ ] Order store replaced with a database if you deploy to serverless (see above), and backed up.
 - [ ] `lib/hooks.ts`: buyer email in `onDelivered`, alert in `onFailed`.
 - [ ] Live keys **together**: `REVOLT_API_KEY=rvk_live_…` + `STRIPE_SECRET_KEY=sk_live_…` (the app refuses mixed modes).
 - [ ] Live Stripe webhook endpoint `https://<domain>/api/stripe-webhook` with `checkout.session.completed` and `checkout.session.async_payment_succeeded`; its secret in `STRIPE_WEBHOOK_SECRET`.
 - [ ] `NEXT_PUBLIC_SITE_URL` set to your real https domain.
 - [ ] One real purchase end-to-end: key shows up, activates, email arrives; then refund it in Stripe and void the key (`POST /v1/partner/keys/<code>/void`).
-- [ ] Your refund policy and support channel are visible (footer, FAQ). You handle support, not Revolt.
 
 ## Deploying
 
-- **Vercel**: import the repo, set the environment variables from `.env.example` in project settings,
-  deploy. Swap the order store for a database first (see above).
+- **Revolt Pay mode**: any host that runs Next.js (Vercel, Netlify, Cloudflare, a VPS) with **no**
+  environment variables. For a pure static host, see "Revolt Pay mode" above.
+- **Own Stripe on Vercel**: import the repo, set the environment variables from `.env.example` in project
+  settings, deploy. Swap the order store for a database first (see above).
 - **Any Node host**: `npm ci && npm run build && npm start` (port 3000, or set `PORT`). Keep
   `ORDER_STORE_FILE` on a persistent volume.
 
@@ -143,17 +215,10 @@ webhook or email so you hear about low balance right away.
 
 ## Branded script and install link
 
-`/install` walks buyers through Tampermonkey. Branded loaders (your name and icon on the installed
-script) are coming in a later phase. Until then `install.loaderUrl` stays `null` and the page links to
-`install.instructionsUrl`. When your loader URL is available in the dashboard, paste it into
-`brand.config.ts`.
-
-## Revolt Pay: coming soon
-
-Revolt Pay (Revolt-hosted, branded checkout, no backend or Stripe account needed, earnings paid out to you)
-is **not available yet**. This starter implements only "own payments". When it launches, the Buy buttons
-can become plain links to Revolt's checkout; see the comment in `app/page.tsx` and `payments.mode` in
-`brand.config.ts`. Don't use `/pay/...` links before it's announced.
+`/install` walks buyers through Tampermonkey and installs your branded script,
+`https://api.revolt.ly/p/<slug>/loader.user.js`: Revolt's script with your name, icon, colors and links
+(set them in the dashboard → Branding). It updates itself with every Revolt release. `install.loaderUrl`
+overrides the URL; `install.instructionsUrl` adds an optional link to a longer guide.
 
 ## Scripts
 
@@ -161,11 +226,12 @@ can become plain links to Revolt's checkout; see the comment in `app/page.tsx` a
 |---|---|
 | `npm run dev` | Dev server on :3000 |
 | `npm run build` / `npm start` | Production build / server |
-| `npm test` | Idempotency + client tests (mocked Revolt, no network) |
+| `npm test` | Revolt Pay helpers, idempotency + client tests (mocked, no network) |
 | `npm run typecheck` | TypeScript |
-| `npm run check-prices` | Compare `brand.config.ts` with Revolt retail |
+| `npm run check-prices` | own-stripe: prices vs Revolt retail. revolt-pay: fallback prices vs your dashboard prices |
 
 ## Using an AI coding agent?
 
-`AGENTS.md` / `CLAUDE.md` hold the rules agents must follow here (secret key stays server-side, idempotent
-purchases, verified webhooks, no keys from the browser). Point your agent at them first.
+`AGENTS.md` / `CLAUDE.md` hold the rules agents must follow here (no secrets in Revolt Pay mode; in own-Stripe
+mode the secret key stays server-side, purchases are idempotent, webhooks are verified, no keys from the
+browser). Point your agent at them first.
