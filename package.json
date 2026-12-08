@@ -1,0 +1,33 @@
+{
+  "name": "revolt-partner-starter",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Storefront starter for Revolt partners: sell keys through your own Stripe account and the Revolt Partner API.",
+  "scripts": {
+    "dev": "next dev",
+    "prebuild": "npm run --silent check-prices",
+    "build": "next build",
+    "start": "next start",
+    "typecheck": "tsc --noEmit",
+    "test": "tsx --conditions=react-server --test test/*.test.ts",
+    "check-prices": "tsx --conditions=react-server scripts/check-prices.ts"
+  },
+  "engines": {
+    "node": ">=20.9"
+  },
+  "dependencies": {
+    "next": "16.4.6",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "server-only": "0.0.1",
+    "stripe": "23.2.0",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "24.19.4",
+    "@types/react": "19.3.3",
+    "@types/react-dom": "19.3.0",
+    "tsx": "4.23.15",
+    "typescript": "5.9.3"
+  }
+}
