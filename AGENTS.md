@@ -101,6 +101,10 @@ user instead.
 - `GET /catalog` (retail prices: what the partner pays), `GET /me` (balance, limits), `POST /keys`
   `{ plan, quantity?, customerRef? }` (needs `Idempotency-Key`), `GET /keys/:code`, `GET /orders/:id`, `GET /orders?channel=pay` (list sales),
   `POST /keys/:code/void` (unredeemed, ≤7 days), `POST /keys/:code/extend`.
+- Webhooks (optional, instead of polling): the partner sets the URL in the dashboard (Developers → Webhooks; never via
+  API/MCP). Revolt POSTs signed events (`order.delivered` with keys, `order.refunded`, `order.disputed`,
+  `order.dispute_closed`, `key.redeemed`, `key.expired`). Verify `Revolt-Signature: t=…,v1=…` = hex HMAC-SHA256 of
+  `<t>.<raw body>` with `REVOLT_WEBHOOK_SECRET`, answer 2xx within 10 s, dedupe on `id`. https://docs.revolt.ly/docs/partners/webhooks
 - Errors: `{ "error": { "code", "message", "details"? } }`. Codes are typed in `lib/revolt-types.ts`.
 - Limits: 120 requests/min, 20 purchases/min, plus a daily spend cap per partner.
 - Test mode (`rvk_test_`) returns `TEST_…` keys that never activate and costs nothing.
