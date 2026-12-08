@@ -44,6 +44,10 @@ const brand: BrandConfigInput = {
   },
 
   install: {
+    // true = customers install from this site at /install.user.js (it passes your branded script
+    // through). After deploying, save https://<your site>/install.user.js in the Revolt dashboard
+    // → Branding → "Install link on your own domain" so auto-updates come from your domain too.
+    selfHosted: true,
     // null = your branded script, https://api.revolt.ly/p/<slug>/loader.user.js (set its name, logo
     // and colors in the dashboard → Branding). Only set this to override it.
     loaderUrl: null,

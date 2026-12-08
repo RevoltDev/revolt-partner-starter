@@ -181,7 +181,7 @@ Both modes:
 
 - [ ] `brand.config.ts`: `mode`, your `slug`, brand (no "Revolt" in the name), links, support email, plans.
 - [ ] `content/terms.md`, `privacy.md`, `faq.md`: every `[BRACKET]` replaced and checked for your country.
-- [ ] Your branded script is set up (dashboard → Branding) and `/install` installs it.
+- [ ] Your branded script is set up (dashboard → Branding), `/install` installs it, and `https://<your site>/install.user.js` is saved as your install link (dashboard → Branding).
 - [ ] Your refund policy and support channel are visible (footer, FAQ). You handle support, not Revolt.
 
 Revolt Pay:
@@ -215,10 +215,18 @@ Own Stripe:
 
 ## Branded script and install link
 
-`/install` walks buyers through Tampermonkey and installs your branded script,
-`https://api.revolt.ly/p/<slug>/loader.user.js`: Revolt's script with your name, icon, colors and links
-(set them in the dashboard → Branding). It updates itself with every Revolt release. `install.loaderUrl`
-overrides the URL; `install.instructionsUrl` adds an optional link to a longer guide.
+`/install` walks buyers through Tampermonkey and installs your branded script: Revolt's script with
+your name, icon, colors and links (set them in the dashboard → Branding). It updates itself with every
+Revolt release.
+
+**Your own install link.** With `install.selfHosted: true` (the default) buyers install from your domain,
+`https://<your site>/install.user.js`. That route (`app/install.user.js/route.ts`) passes
+`https://api.revolt.ly/p/<slug>/loader.user.js` through, cached for 5 minutes. After you deploy, open the
+dashboard → Branding → **Install link on your own domain**, paste `https://<your site>/install.user.js` and
+save. Revolt checks that it serves your script, then uses it for customers' auto-updates, key emails and
+the key page, so they never see a Revolt address. Keep the route deployed: customers' updates come
+through it. `install.loaderUrl` overrides the upstream URL; `install.instructionsUrl` adds an optional
+link to a longer guide.
 
 ## Scripts
 

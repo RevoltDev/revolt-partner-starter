@@ -94,5 +94,6 @@ test('brand.config mode is required and limited to revolt-pay / own-stripe', () 
   const parsed = brandSchema.parse({ ...base, mode: 'revolt-pay' });
   assert.deepEqual(parsed.revoltPay, { embed: true, livePrices: true });
   assert.equal(parsed.install.instructionsUrl, null);
+  assert.equal(parsed.install.selfHosted, true);
   assert.equal(brandSchema.safeParse({ ...base, mode: 'revolt-pay', name: 'Revolt Keys' }).success, false);
 });

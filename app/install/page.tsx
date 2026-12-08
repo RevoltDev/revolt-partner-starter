@@ -15,7 +15,8 @@ const TAMPERMONKEY = {
  * your name, icon, colors and links, set in the dashboard → Branding). `install.loaderUrl` overrides it.
  */
 export default function InstallPage() {
-  const loaderUrl = brand.install.loaderUrl ?? loaderUrlFor(brand.slug);
+  // Self-hosted: /install.user.js on this site passes the branded script through (app/install.user.js/route.ts).
+  const loaderUrl = brand.install.selfHosted ? '/install.user.js' : (brand.install.loaderUrl ?? loaderUrlFor(brand.slug));
   const { instructionsUrl } = brand.install;
 
   return (

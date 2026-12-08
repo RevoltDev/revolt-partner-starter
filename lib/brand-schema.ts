@@ -30,6 +30,8 @@ export const brandSchema = z.object({
     websiteUrl: nullableUrl,
   }),
   install: z.object({
+    /** Serve the install script from this site at /install.user.js (a pass-through of the Revolt one). */
+    selfHosted: z.boolean().default(true),
     /** Override for your branded script's install URL. null = https://api.revolt.ly/p/<slug>/loader.user.js. */
     loaderUrl: nullableUrl.default(null),
     /** Optional extra install guide linked from /install. */

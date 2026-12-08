@@ -71,6 +71,10 @@ user instead.
    is on its way" message. Never show balances or error codes to buyers.
 8. **Show the key and the install link after purchase**: the success page shows the key with a copy
    button and links to `/install`. Keep both.
+9. **Keep the install link on the shop's domain.** `app/install.user.js/route.ts` serves the branded script at
+   `/install.user.js` (a pass-through of `https://api.revolt.ly/p/<slug>/loader.user.js`). Don't remove or
+   rewrite it, and after deploying tell the owner to save `https://<their domain>/install.user.js` in the Revolt
+   dashboard → Branding → "Install link on your own domain" (Revolt verifies it before using it).
 
 ## Map of the code
 
